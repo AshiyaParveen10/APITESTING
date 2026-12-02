@@ -1,0 +1,25 @@
+name: Sync API docs to Document360 Sandbox
+
+on:
+  push:
+    branches: [main]
+    paths: ['openapi.yaml']
+  workflow_dispatch:
+
+jobs:
+  resync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install d360 CLI
+        run: npm install -g d360
+
+      - name: Resync API reference
+        run: |
+          d360 apidocs:resync \
+            --apiKey="${{ secrets.DOCUMENT360_API_KEY }}" \
+            --userId="${{ secrets.DOCUMENT360_USER_ID }}" \
+            --apiReferenceId="${{ secrets.API_REFERENCE_ID }}" \
+            --path=./openapi.yaml \
+            --force
